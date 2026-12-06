@@ -2,6 +2,34 @@
 Release History
 ===============
 
+v1.3.2 (2026-12-06)
+-------------------
+
+.. rubric:: Bug fixes
+
+- Fixed ``@lru_cache`` / ``@lru_cache_time`` raising ``KeyError`` once a cached entry expired; the wrapped function is now called again
+- Fixed decorator cache keys using the bare ``hash()`` of the arguments, which made calls with colliding hashes (for example ``f(-1)`` and ``f(-2)``) return each other's results; keys now compare by the arguments themselves
+- Fixed ``set()`` and both decorators calling the deprecated ``get_cache()``, which emitted a warning on every call
+- ``get_cache()`` now emits a ``DeprecationWarning`` (previously a ``UserWarning``) that points at the caller's line, outside the lock
+- Fixed ``set()`` raising ``IndexError`` on a ``capacity=0`` cache; such a cache now stores nothing
+- Replaced the deprecated ``datetime.utcnow()`` in ``lru_cache_time`` with ``time.monotonic()``, which also no longer jumps with system clock changes
+- Fixed a race in the decorators between the existence check and the read, which could fail when the entry was evicted or expired in between; lookups are now a single ``get()``
+
+.. rubric:: Improvements
+
+- Added ``typed`` parameter to ``lru_cache`` and ``lru_cache_time`` (same meaning as in ``functools.lru_cache``)
+- Added ``lru.utils.make_key`` helper; ``generate_hash_key`` is unchanged
+- Added regression tests for every fix above (``tests/test_regressions.py``)
+
+.. rubric:: Documentation
+
+- Redesigned the documentation with a minimal, modern look on top of the Shibuya theme: Figtree and Fragment Mono typefaces, a warm neutral palette with matching light and dark modes, and section spacing in place of divider lines
+- Added a landing page with an overview, feature cards, a quick-start example and links to each section
+- Added header navigation links and a GitHub link
+- Added a "How it works" section to the Miscellaneous page with an interactive, step-by-step walkthrough of the min-heap and the cache dictionary during inserts, reads, evictions and TTL expiry
+- Documented the new ``typed`` parameter and the v1.3.2 decorator behaviour on the Usage page
+- Removed the unused ``sphinx-rtd-theme`` dependency from the documentation build
+
 v1.3.1 (2026-09-07)
 -------------------
 

@@ -1,0 +1,814 @@
+/*
+ * lruheap docs: a minimal, warm-neutral skin on top of the Shibuya theme.
+ * Figtree for text, Fragment Mono for code and labels, hairline borders,
+ * pill buttons and a single red accent used sparingly.
+ */
+
+/* ---------- tokens ---------- */
+
+:root,
+html.light {
+  --lh-bg: #fcfcfc;
+  --lh-surface: #f6f3f3;
+  --lh-surface-strong: #eee9e9;
+  --lh-border: #e7e6e6;
+  --lh-border-strong: #cfcece;
+  --lh-text: #1d1d1d;
+  --lh-heading: #0e0d0d;
+  --lh-muted: #736f6f;
+  --lh-faint: #a09d9d;
+  --lh-accent: #c70007;
+  --lh-invert-bg: #0e0d0d;
+  --lh-invert-text: #fcfcfc;
+}
+
+html.dark {
+  --lh-bg: #0e0d0d;
+  --lh-surface: #171616;
+  --lh-surface-strong: #211f1f;
+  --lh-border: #262424;
+  --lh-border-strong: #3a3737;
+  --lh-text: #e7e6e6;
+  --lh-heading: #fcfcfc;
+  --lh-muted: #a09d9d;
+  --lh-faint: #797575;
+  --lh-accent: #ff5a5f;
+  --lh-invert-bg: #fcfcfc;
+  --lh-invert-text: #0e0d0d;
+}
+
+:root,
+html.light,
+html.dark {
+  --lh-font: "Figtree", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --lh-mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --lh-radius: 14px;
+  --lh-radius-lg: 20px;
+
+  --sy-f-text: var(--lh-font);
+  --sy-f-heading: var(--lh-font);
+  --sy-f-mono: var(--lh-mono);
+
+  --sy-c-background: var(--lh-bg);
+  --sy-c-background-dropback: color-mix(in srgb, var(--lh-bg) 82%, transparent);
+  --sy-c-text: var(--lh-text);
+  --sy-c-heading: var(--lh-heading);
+  --sy-c-bold: var(--lh-heading);
+  --sy-c-light: var(--lh-muted);
+  --sy-c-border: var(--lh-border);
+  --sy-c-divider: var(--lh-border);
+  --sy-c-surface: var(--lh-surface);
+  --sy-c-link: var(--lh-heading);
+  --sy-c-link-hover: var(--lh-accent);
+  --sy-c-foot-background: var(--lh-bg);
+  --sy-c-foot-divider: var(--lh-border);
+  --sy-c-foot-text: var(--lh-muted);
+
+  --yue-c-link-border: var(--lh-border-strong);
+  --yue-c-code-text: var(--lh-heading);
+  --yue-c-code-background: var(--lh-surface);
+  --yue-c-hr: var(--lh-border);
+  --yue-c-ul-marker: var(--lh-faint);
+  --yue-c-ol-marker: var(--lh-faint);
+  --yue-c-quote-border: var(--lh-border-strong);
+  --yue-c-quote-symbol: var(--lh-faint);
+  --yue-c-table-border: var(--lh-border);
+  --yue-c-th-border: var(--lh-border);
+  --yue-c-td-border: var(--lh-border);
+  --yue-c-th-background: var(--lh-surface);
+  --yue-c-row-background: transparent;
+  --code-block-background: var(--lh-surface);
+}
+
+/* ---------- base ---------- */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--lh-font);
+  font-weight: 400;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--lh-accent) 18%, transparent);
+}
+
+/* ---------- header, sidebars, footer ---------- */
+
+.sy-head {
+  border-bottom: 1px solid var(--lh-border);
+}
+
+.sy-head-brand strong {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* a small accent dot after the project name */
+.sy-head-brand strong::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  vertical-align: middle;
+}
+
+.sy-head-links a {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--lh-muted);
+}
+
+.sy-head-links a:hover {
+  color: var(--lh-heading);
+}
+
+.sy-lside,
+.sy-rside {
+  font-size: 14px;
+}
+
+.sy-lside a,
+.sy-rside a {
+  color: var(--lh-muted);
+}
+
+.sy-lside a:hover,
+.sy-rside a:hover,
+.sy-lside .current > a {
+  color: var(--lh-heading);
+}
+
+.sy-lside .current > a {
+  font-weight: 500;
+}
+
+/* section captions and "On this page" become small mono labels */
+.sy-lside .caption,
+.sy-lside .caption-text,
+.sy-rside h3,
+.sy-rside .sy-rside-title {
+  font-family: var(--lh-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lh-faint);
+}
+
+.sy-foot {
+  border-top: 1px solid var(--lh-border);
+  font-size: 13px;
+}
+
+/* ---------- content typography ---------- */
+
+.yue {
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--lh-text);
+}
+
+.yue h1,
+.yue h2,
+.yue h3,
+.yue h4 {
+  font-family: var(--lh-font);
+  color: var(--lh-heading);
+}
+
+.yue h1 {
+  font-size: 2.6rem;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 1.2rem;
+}
+
+.yue h2 {
+  /* sections are separated by whitespace and type size, not divider lines */
+  font-size: 1.7rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-top: 4.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.yue h3 {
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.yue h1 strong,
+.yue h2 strong,
+.yue h3 strong {
+  font-weight: inherit;
+}
+
+.yue strong {
+  font-weight: 600;
+}
+
+.yue a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--lh-border-strong);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.yue a:hover {
+  color: var(--lh-accent);
+  border-bottom-color: currentColor;
+}
+
+.yue a.headerlink {
+  border-bottom: none;
+  color: var(--lh-faint);
+}
+
+.yue hr {
+  border-color: var(--lh-border);
+}
+
+/* ---------- code ---------- */
+
+.yue code {
+  font-family: var(--lh-mono);
+  font-size: 0.86em;
+  font-weight: 400;
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--lh-border);
+  border-radius: 6px;
+  background: var(--lh-surface);
+}
+
+.yue pre code,
+.yue a code,
+.yue h1 code,
+.yue h2 code,
+.yue h3 code,
+.yue h4 code {
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+.yue div.highlight,
+.yue div[class^="highlight-"] div.highlight {
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius);
+  background: var(--lh-surface);
+}
+
+.yue pre {
+  font-family: var(--lh-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  background: transparent;
+  border-radius: var(--lh-radius);
+}
+
+/* ---------- admonitions: hairline cards with a mono label ---------- */
+
+.yue .admonition {
+  --color-1: var(--lh-surface);
+  border: 1px solid var(--lh-border);
+  border-left: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius);
+  background: var(--lh-surface);
+  padding: 1rem 1.2rem;
+}
+
+.yue .admonition::before,
+.yue .admonition::after {
+  display: none;
+}
+
+.yue .admonition p.admonition-title {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  background: none;
+  font-family: var(--lh-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lh-muted);
+}
+
+.yue .admonition p.admonition-title svg,
+.yue .admonition p.admonition-title::before {
+  display: none;
+}
+
+/* warnings and dangers keep a quiet accent marker */
+.yue .admonition.warning p.admonition-title,
+.yue .admonition.danger p.admonition-title,
+.yue .admonition.caution p.admonition-title,
+.yue .admonition.error p.admonition-title {
+  color: var(--lh-accent);
+}
+
+/* ---------- tables ---------- */
+
+.yue table {
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.yue th {
+  font-weight: 500;
+}
+
+/* ---------- landing page ---------- */
+
+.lh-hero-section > h1,
+.yue section.lh-hero-section:first-of-type h1 {
+  font-size: clamp(2.6rem, 6vw, 4.25rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  max-width: 20ch;
+  text-wrap: balance;
+  margin-top: 4.5rem;
+  margin-bottom: 1.4rem;
+}
+
+.lh-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--lh-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lh-muted);
+}
+
+.lh-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lh-accent);
+}
+
+.yue .lh-lead {
+  max-width: 36rem;
+  font-size: 1.2rem;
+  line-height: 1.6;
+  color: var(--lh-muted);
+  margin: 0 0 2rem;
+}
+
+.lh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4rem;
+}
+
+.yue a.lh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--lh-border-strong);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lh-heading);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.yue a.lh-btn:hover {
+  border-color: var(--lh-heading);
+  color: var(--lh-heading);
+}
+
+.yue a.lh-btn-primary {
+  background: var(--lh-invert-bg);
+  border-color: var(--lh-invert-bg);
+  color: var(--lh-invert-text);
+}
+
+.yue a.lh-btn-primary:hover {
+  background: var(--lh-accent);
+  border-color: var(--lh-accent);
+  color: #fff;
+}
+
+.lh-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px dashed var(--lh-border-strong);
+  border-radius: 999px;
+  font-family: var(--lh-mono);
+  font-size: 13.5px;
+  color: var(--lh-muted);
+}
+
+.lh-install span {
+  color: var(--lh-faint);
+  user-select: none;
+}
+
+.lh-install code {
+  border: none !important;
+  padding: 0 !important;
+  background: none !important;
+  font-size: inherit !important;
+  color: var(--lh-heading);
+}
+
+/* feature grid */
+
+.lh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 1rem;
+}
+
+.lh-card {
+  padding: 24px;
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius-lg);
+  background: var(--lh-surface);
+}
+
+.lh-card-index {
+  display: block;
+  font-family: var(--lh-mono);
+  font-size: 12px;
+  color: var(--lh-faint);
+  margin-bottom: 2.25rem;
+}
+
+.yue .lh-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.yue .lh-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lh-muted);
+}
+
+/* link list ("Explore the docs") */
+
+.lh-list {
+  border-top: 1px solid var(--lh-border);
+  margin-top: 0.5rem;
+}
+
+.yue a.lh-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 18px 2px;
+  border-bottom: 1px solid var(--lh-border);
+  color: var(--lh-heading);
+}
+
+.lh-row-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.lh-row-desc {
+  font-size: 15px;
+  color: var(--lh-muted);
+}
+
+.lh-row-arrow {
+  font-family: var(--lh-mono);
+  color: var(--lh-faint);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.yue a.lh-row:hover {
+  color: var(--lh-heading);
+  border-bottom-color: var(--lh-border-strong);
+}
+
+.yue a.lh-row:hover .lh-row-arrow {
+  color: var(--lh-accent);
+  transform: translateX(4px);
+}
+
+@media (max-width: 720px) {
+  .lh-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .yue a.lh-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .lh-row-desc {
+    display: none;
+  }
+}
+
+/* ---------- "How it works" visualizer (miscellaneous.html) ---------- */
+
+.lh-viz {
+  margin: 1.5rem 0 2rem;
+  padding: 20px;
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius-lg);
+  background: var(--lh-surface);
+  outline: none;
+}
+
+.lh-viz:focus-visible {
+  border-color: var(--lh-border-strong);
+}
+
+.lh-viz-head,
+.lh-viz-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lh-viz-meta,
+.lh-viz-clock,
+.lh-viz-label,
+.lh-viz-counter {
+  font-family: var(--lh-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lh-faint);
+}
+
+.lh-viz-clock {
+  color: var(--lh-heading);
+}
+
+.lh-viz-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.yue .lh-viz-panel {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-radius);
+  background: var(--lh-bg);
+}
+
+.yue .lh-viz-label {
+  margin: 0 0 8px;
+  font-family: var(--lh-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--lh-faint);
+}
+
+.lh-viz-marker {
+  font-family: var(--lh-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  fill: var(--lh-accent);
+  text-anchor: middle;
+  transition: opacity 0.3s ease;
+}
+
+.lh-viz-placeholder {
+  font-family: var(--lh-mono);
+  font-size: 12px;
+  fill: var(--lh-faint);
+  text-anchor: middle;
+}
+
+.lh-viz svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lh-viz-edges line {
+  stroke: var(--lh-border-strong);
+  stroke-width: 1;
+}
+
+.lh-viz-node {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.lh-viz-node circle {
+  fill: var(--lh-bg);
+  stroke: var(--lh-border-strong);
+  stroke-width: 1;
+  transition: stroke 0.3s ease, fill 0.3s ease;
+}
+
+.lh-viz-node .lh-viz-key {
+  font-family: var(--lh-font);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--lh-heading);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.lh-viz-node .lh-viz-time {
+  font-family: var(--lh-mono);
+  font-size: 10px;
+  fill: var(--lh-faint);
+  text-anchor: middle;
+}
+
+.lh-viz-node.is-root circle {
+  stroke: var(--lh-heading);
+}
+
+.lh-viz-node.is-focus circle {
+  fill: var(--lh-invert-bg);
+  stroke: var(--lh-invert-bg);
+}
+
+.lh-viz-node.is-focus .lh-viz-key {
+  fill: var(--lh-invert-text);
+}
+
+.lh-viz-node.is-entering,
+.lh-viz-node.is-leaving {
+  opacity: 0;
+}
+
+.lh-viz-node.is-expired circle {
+  stroke: var(--lh-accent);
+}
+
+.yue .lh-viz-table {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  font-family: var(--lh-mono);
+  font-size: 12.5px;
+}
+
+.yue .lh-viz-table th {
+  font-family: var(--lh-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lh-faint);
+  background: none;
+  text-align: left;
+}
+
+.yue .lh-viz-table th,
+.yue .lh-viz-table td {
+  padding: 7px 8px;
+  border: none;
+  border-bottom: 1px solid var(--lh-border);
+}
+
+.yue .lh-viz-table tr:last-child td {
+  border-bottom: none;
+}
+
+.yue .lh-viz-table tr td {
+  transition: background 0.3s ease;
+}
+
+.yue .lh-viz-table tr.is-focus td {
+  background: var(--lh-surface);
+  color: var(--lh-heading);
+}
+
+.yue .lh-viz-table .lh-viz-empty td {
+  color: var(--lh-faint);
+  text-align: center;
+}
+
+.lh-viz-caption {
+  min-height: 5.2rem;
+  margin-bottom: 14px;
+}
+
+.yue .lh-viz-code {
+  display: inline-block;
+  margin-bottom: 6px;
+}
+
+.yue .lh-viz-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--lh-muted);
+}
+
+.lh-viz-caption.is-expire .lh-viz-code {
+  color: var(--lh-accent);
+}
+
+.lh-viz-controls {
+  justify-content: flex-start;
+}
+
+.lh-viz-counter {
+  margin-left: auto;
+}
+
+.lh-viz-btn {
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--lh-border-strong);
+  border-radius: 999px;
+  background: var(--lh-bg);
+  font-family: var(--lh-font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lh-heading);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.lh-viz-btn:hover:not(:disabled) {
+  border-color: var(--lh-heading);
+}
+
+.lh-viz-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lh-viz-btn-primary {
+  min-width: 80px;
+  background: var(--lh-invert-bg);
+  border-color: var(--lh-invert-bg);
+  color: var(--lh-invert-text);
+}
+
+.lh-viz-btn-primary:hover:not(:disabled) {
+  background: var(--lh-accent);
+  border-color: var(--lh-accent);
+  color: #fff;
+}
+
+.lh-viz-progress {
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background: var(--lh-border);
+  overflow: hidden;
+}
+
+.lh-viz-progress span {
+  display: block;
+  height: 100%;
+  background: var(--lh-heading);
+  transition: width 0.4s ease;
+}
+
+@media (max-width: 720px) {
+  .lh-viz-stage {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-viz-node,
+  .lh-viz-node circle,
+  .lh-viz-progress span,
+  .yue .lh-viz-table tr td {
+    transition: none;
+  }
+}

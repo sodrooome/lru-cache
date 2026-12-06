@@ -2,7 +2,6 @@
 
 import unittest
 from unittest.mock import patch
-from datetime import datetime, timedelta
 from lru.decorators import lru_cache, lru_cache_time
 
 
@@ -77,10 +76,10 @@ class TestLRUCacheDecorators(unittest.TestCase):
     def test_lru_cache_expiry_time(self):
         initial_call = 0
 
-        fake_datetime = datetime(2026, 9, 5, 0, 0)
+        fake_time = 1000.0
 
-        with patch("lru.decorators.datetime") as mock_datetime:
-            mock_datetime.utcnow.return_value = fake_datetime
+        with patch("lru.decorators.time") as mock_time:
+            mock_time.monotonic.return_value = fake_time
 
             @lru_cache_time(capacity=3, seconds=30)
             def foo(x):
@@ -91,22 +90,22 @@ class TestLRUCacheDecorators(unittest.TestCase):
             self.assertEqual(foo(2), 4)
             self.assertEqual(initial_call, 1)
 
-            mock_datetime.utcnow.return_value = fake_datetime + timedelta(seconds=10)
+            mock_time.monotonic.return_value = fake_time + 10
 
             self.assertEqual(foo(2), 4)
             self.assertEqual(initial_call, 1)
 
-            mock_datetime.utcnow.return_value = fake_datetime + timedelta(seconds=31)
+            mock_time.monotonic.return_value = fake_time + 31
 
             self.assertEqual(foo(2), 4)
             self.assertEqual(initial_call, 2)
 
     def test_lru_cache_time_caches_within_ttl(self):
         call_count = {"value": 0}
-        fake_datetime = datetime(2026, 9, 5, 0, 0)
+        fake_time = 1000.0
 
-        with patch("lru.decorators.datetime") as mock_datetime:
-            mock_datetime.utcnow.return_value = fake_datetime
+        with patch("lru.decorators.time") as mock_time:
+            mock_time.monotonic.return_value = fake_time
 
             @lru_cache_time(capacity=3, seconds=60)
             def foo(x):
@@ -116,16 +115,16 @@ class TestLRUCacheDecorators(unittest.TestCase):
             self.assertEqual(foo(10), 11)
             self.assertEqual(call_count["value"], 1)
 
-            mock_datetime.utcnow.return_value = fake_datetime + timedelta(seconds=30)
+            mock_time.monotonic.return_value = fake_time + 30
             self.assertEqual(foo(10), 11)
             self.assertEqual(call_count["value"], 1)
 
     def test_lru_cache_time_different_args_separate_entries(self):
         call_count = {"value": 0}
-        fake_datetime = datetime(2026, 9, 5, 0, 0)
+        fake_time = 1000.0
 
-        with patch("lru.decorators.datetime") as mock_datetime:
-            mock_datetime.utcnow.return_value = fake_datetime
+        with patch("lru.decorators.time") as mock_time:
+            mock_time.monotonic.return_value = fake_time
 
             @lru_cache_time(capacity=5, seconds=60)
             def foo(x):
