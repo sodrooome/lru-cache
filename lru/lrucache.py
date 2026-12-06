@@ -184,11 +184,16 @@ class LRUCache(BoundedLRUCache):
 
         :param key: given key parameter as an integer to fetch the cache
         """
+        # fixed at v1.3.2: emit a proper `DeprecationWarning` pointing at the
+        # caller's line, and emit it outside the lock
+        warnings.warn(
+            "get_cache() has been deprecated since v1.3.0, use `key in cache` "
+            "or `get()` instead",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         with self.lock:
-            warnings.warn(
-                "This function has been deprecated since v1.3.0, you may use `get()` to get a cache objects"
-            )
-            return key in self._cache_dict
+            return self._has_key(key)
 
     def get_capacity(self) -> bool:
         """
@@ -213,7 +218,14 @@ class LRUCache(BoundedLRUCache):
         # multiple threads can cause the corruption
         # in such case, race condition will happen
         with self.lock:
-            if self.get_cache(key=key):
+            # fixed at v1.3.2: a zero-capacity cache stores nothing, instead
+            # of trying to evict from an empty heap and raising `IndexError`
+            if self.capacity == 0:
+                return self._cache_dict
+
+            # fixed at v1.3.2: use the internal helper so `set()` no longer
+            # emits the `get_cache()` deprecation warning on every call
+            if self._has_key(key):
                 self.cache.update(key, access_time)
                 self._cache_dict[key] = (value, access_time)
                 return self._cache_dict
