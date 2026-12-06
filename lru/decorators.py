@@ -3,16 +3,21 @@ LRUCache module for Decorators
 """
 
 import functools
+import time
 from lru.lrucache import LRUCache
-from datetime import datetime, timedelta
 from typing import Any
-from lru.utils import generate_hash_key
+from lru.utils import make_key
 
 
-def lru_cache(capacity: int = 128, **kwargs) -> Any:
+def lru_cache(capacity: int = 128, typed: bool = False, **kwargs) -> Any:
     """
     Decorators for LRUCache classes. Given the
     capacity of cache based on LRUCache classes
+
+    :param capacity (int): maximum number of entries to store in the cache queue
+    :param typed (bool): when ``True``, arguments of different types are cached
+        separately, so ``foo(1)`` and ``foo(True)`` are distinct entries
+    :param kwargs: additional keywords argument passed to the LRUCache
 
     Example: ::
 
@@ -27,10 +32,16 @@ def lru_cache(capacity: int = 128, **kwargs) -> Any:
 
         @functools.wraps(func)
         def wrapped(*args, **kwargs):
-            key = generate_hash_key(*args, **kwargs)
+            key = make_key(args, kwargs, typed)
 
-            if cache.get_cache(key):
+            # fixed at v1.3.2: a single `get()` both checks and reads the
+            # entry under one lock acquisition. A missing or expired entry
+            # raises `KeyError`, which is treated as a cache miss instead of
+            # being leaked to the caller
+            try:
                 return cache.get(key)
+            except KeyError:
+                pass
 
             result = func(*args, **kwargs)
             cache.set(key, result)
@@ -41,7 +52,9 @@ def lru_cache(capacity: int = 128, **kwargs) -> Any:
     return wrapper
 
 
-def lru_cache_time(capacity: int = 128, seconds: int = 60 * 15, **kwargs) -> int:
+def lru_cache_time(
+    capacity: int = 128, seconds: int = 60 * 15, typed: bool = False, **kwargs
+) -> Any:
     """
     Decorator that wraps a function with an LRUCache instance and a time-based
     expiry. The entire cache is cleared automatically once the TTL has elapsed,
@@ -49,6 +62,8 @@ def lru_cache_time(capacity: int = 128, seconds: int = 60 * 15, **kwargs) -> int
 
     :param capacity (int): maximum number of entries to store in the cache queue
     :param seconds (int): cache TTL in seconds before cache clear is being triggered
+    :param typed (bool): when ``True``, arguments of different types are cached
+        separately, so ``foo(1)`` and ``foo(True)`` are distinct entries
     :param kwargs: additional keywords argument passed to the LRUCache
 
     Returns:
@@ -62,8 +77,9 @@ def lru_cache_time(capacity: int = 128, seconds: int = 60 * 15, **kwargs) -> int
     """
 
     def wrapper(func):
-        update_time = timedelta(seconds=seconds)
-        next_update_time = datetime.utcnow() + update_time
+        # fixed at v1.3.2: use a monotonic clock instead of the deprecated
+        # `datetime.utcnow()`, which also jumps with system clock changes
+        next_update_time = time.monotonic() + seconds
         cached = LRUCache(capacity=capacity, seconds=seconds, **kwargs)
 
         @functools.wraps(func)
@@ -72,19 +88,18 @@ def lru_cache_time(capacity: int = 128, seconds: int = 60 * 15, **kwargs) -> int
             # variable inside nested function
             nonlocal next_update_time
 
-            # move the now_time inside wrapper
-            # and would be evaluate fresh on every call
-            # fixing old bug which is the time never advances
-            # and will never return True
-            now_time = datetime.utcnow()
+            # evaluated fresh on every call so the window actually advances
+            now_time = time.monotonic()
             if now_time > next_update_time:
                 cached.clear_all()
-                next_update_time = now_time + update_time
+                next_update_time = now_time + seconds
 
-            key = generate_hash_key(*args, **kwargs)
+            key = make_key(args, kwargs, typed)
 
-            if cached.get_cache(key):
+            try:
                 return cached.get(key)
+            except KeyError:
+                pass
 
             result = func(*args, **kwargs)
             cached.set(key, result)
