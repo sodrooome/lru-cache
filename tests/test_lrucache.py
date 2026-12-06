@@ -178,7 +178,7 @@ class LRUCacheTest(unittest.TestCase):
             self.assertFalse(cache.get_cache(99))
 
         self.assertEqual(len(caught), 2)
-        self.assertTrue(issubclass(caught[0].category, UserWarning))
+        self.assertTrue(issubclass(caught[0].category, DeprecationWarning))
 
     def test_thread_safe_mode_uses_real_lock(self):
         cache = LRUCache(capacity=3, thread_safe=True)
