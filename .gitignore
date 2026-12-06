@@ -10,6 +10,5 @@ __pycache__
 build/
 .idea/
 docs/_build/
-docs/_static/
-docs/_templates/
 uv.lock
+.omo/
