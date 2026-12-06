@@ -40,3 +40,33 @@ This is different from Python's ``OrderedDict`` approach, which offers
 O(1) move-to-end operations but doesn't natively support TTL expiration.
 The min-heap approach gives us efficient access to the LRU element (the
 minimum) and a natural structure for adding time-based eviction.
+
+How it works
+------------
+
+Every ``set()`` and ``get()`` touches two structures: a dictionary that
+holds each entry's value and last access time, and a min-heap ordered by
+that access time. The root of the heap is always the least recently used
+entry, so eviction never has to search for it.
+
+Step through the example below. It runs the same heap operations as
+``lru/heap.py`` on a cache with a capacity of 4 and a TTL of 10 ticks.
+Use the buttons or the arrow keys.
+
+.. raw:: html
+
+   <div data-lru-viz tabindex="0" aria-label="Interactive walkthrough of the LRU cache">
+     <noscript>Enable JavaScript to step through the walkthrough. In short:
+     each write appends to the heap and sifts up, each read refreshes the
+     access time and sifts down, and when the cache is full the root (the
+     least recently used entry) is evicted.</noscript>
+   </div>
+
+In short:
+
+- **Insert** appends the entry to the end of the heap and sifts it up.
+- **Read** refreshes the entry's access time, which moves it away from the root.
+- **Full cache**: before inserting, the root is removed and the last leaf takes
+  its place, then sifts down.
+- **Expired entry**: a read older than the TTL removes the entry from both
+  structures and raises ``KeyError``.

@@ -222,8 +222,10 @@ Special methods
 -------------------------
 
 A decorator that wraps a function with an ``LRUCache`` instance. Function
-arguments are hashed into a stable integer key; subsequent calls with the
-same arguments return the cached result instead of re-executing the function.
+arguments are turned into a cache key that compares by the arguments
+themselves; subsequent calls with the same arguments return the cached result
+instead of re-executing the function. When a cached entry outlives its TTL,
+the function is simply called again.
 
 .. code-block:: python
 
@@ -244,7 +246,14 @@ same arguments return the cached result instead of re-executing the function.
     print(expensive_function(5))  # prints "Computing f(5)..." then 10
 
 :param capacity: maximum number of cached return values (default 128)
+:param typed: cache arguments of different types separately, so ``f(1)`` and
+    ``f(True)`` are distinct entries (default ``False``)
 :param kwargs: additional keyword arguments forwarded to ``LRUCache``
+
+.. note::
+    **Changed in version 1.3.2**: Arguments whose hashes collide (for example
+    ``-1`` and ``-2``) no longer share a cached result, an expired entry is
+    recomputed instead of raising ``KeyError``, and ``typed`` was added.
 
 ``@lru_cache_time`` decorator
 -----------------------------
@@ -271,6 +280,7 @@ The expiration window resets after each clear.
 
 :param capacity: maximum number of cached entries (default 128)
 :param seconds: global cache TTL in seconds before full invalidation (default 900)
+:param typed: cache arguments of different types separately (default ``False``)
 :param kwargs: additional keyword arguments forwarded to ``LRUCache``
 
 Enable ``thread_safe`` parameter
